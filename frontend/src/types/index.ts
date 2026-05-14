@@ -10,108 +10,105 @@ export interface User {
 
 export interface Task {
   id: string;
-  user_id: string;
   title: string;
   description?: string;
-  status: "todo" | "in_progress" | "done" | "cancelled";
+  status: "pending" | "in_progress" | "completed" | "cancelled";
   priority: "low" | "medium" | "high" | "urgent";
   due_date?: string;
   category?: string;
   project_id?: string;
   ai_generated: boolean;
   recurrence_rule?: string;
+  quadrant?: "do_first" | "schedule" | "delegate" | "eliminate";
   created_at: string;
   updated_at: string;
 }
 
 export interface Project {
   id: string;
-  user_id: string;
   name: string;
   description?: string;
   color: string;
-  status: "active" | "archived" | "completed";
+  status: "active" | "completed" | "archived";
+  task_count: number;
+  completed_count: number;
   created_at: string;
 }
 
 export interface Goal {
   id: string;
-  user_id: string;
   title: string;
   description?: string;
   target_date?: string;
   progress: number;
   status: "active" | "completed" | "abandoned";
-  category?: string;
+  category: string;
   created_at: string;
 }
 
 export interface Habit {
   id: string;
-  user_id: string;
   name: string;
   description?: string;
-  frequency: "daily" | "weekly" | "monthly";
+  frequency: "daily" | "weekly" | "custom";
   streak_current: number;
   streak_best: number;
   color: string;
+  last_logged?: string;
   created_at: string;
-}
-
-export interface HabitLog {
-  id: string;
-  habit_id: string;
-  logged_at: string;
-  notes?: string;
 }
 
 export interface CalendarEvent {
   id: string;
-  user_id: string;
   title: string;
   description?: string;
   start_time: string;
   end_time: string;
-  google_event_id?: string;
   is_synced: boolean;
-  recurrence_rule?: string;
   created_at: string;
 }
 
 export interface Notification {
   id: string;
-  user_id: string;
-  type: string;
+  type: "reminder" | "ai_suggestion" | "system";
   title: string;
   message: string;
   read: boolean;
-  channel: "push" | "email" | "in_app";
-  scheduled_for?: string;
-  sent_at?: string;
   created_at: string;
 }
 
-export interface AIConversation {
-  id: string;
-  user_id: string;
-  messages: AIMessage[];
-  context?: string;
-  created_at: string;
+export interface DailyPlan {
+  date: string;
+  time_blocks: TimeBlock[];
+  focus_blocks: TimeBlock[];
+  breaks: TimeBlock[];
+  recommendations: string[];
+}
+
+export interface TimeBlock {
+  start: string;
+  end: string;
+  title: string;
+  type: "task" | "event" | "focus" | "break";
+}
+
+export interface WeeklyPlan {
+  week_start: string;
+  days: DailyPlan[];
+  weekly_goals: string[];
+  review_prompts: string[];
+}
+
+export interface ProductivityStats {
+  tasks_completed: number;
+  tasks_created: number;
+  focus_minutes: number;
+  productivity_score: number;
+  streak_days: number;
 }
 
 export interface AIMessage {
   role: "user" | "assistant";
   content: string;
   timestamp: string;
-}
-
-export interface ProductivityAnalytics {
-  id: string;
-  user_id: string;
-  date: string;
-  tasks_completed: number;
-  tasks_created: number;
-  focus_minutes: number;
-  productivity_score: number;
-  created_at: string;
 }
