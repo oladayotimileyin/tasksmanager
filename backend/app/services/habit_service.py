@@ -54,6 +54,9 @@ class HabitService:
         )
         db.add(log)
 
+        # Flush to ensure the new log is visible in the streak query
+        await db.flush()
+
         # Update streak
         await self.update_streak(db, habit)
         await db.commit()

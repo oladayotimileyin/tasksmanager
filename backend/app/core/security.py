@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timedelta
 from typing import Optional
 
@@ -8,8 +9,17 @@ from passlib.context import CryptContext
 
 from app.core.config import settings
 
+logger = logging.getLogger(__name__)
+
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security_scheme = HTTPBearer(auto_error=False)
+
+# Log startup warning when debug mode auth bypass is active
+if settings.DEBUG:
+    logger.warning(
+        "DEBUG mode is enabled: authentication bypass is active. "
+        "Do NOT use DEBUG=True in production."
+    )
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -45,11 +55,13 @@ async def get_current_user(
 ) -> str:
     """Get current user ID from JWT token or dev mode query param.
 
-    In development mode (DEBUG=True), accepts user_id as a query parameter.
+    In development mode (DEBUG=True), accepts user_id as a query parameter
+    only when ALLOW_USER_IMPERSONATION=true is also set.
     In production, requires a valid JWT Bearer token.
     """
-    # Dev mode: accept user_id query param
-    if settings.DEBUG and user_id:
+    # Dev mode: accept user_id query param only with explicit opt-in
+    if settings.DEBUG and user_id and settings.ALLOW_USER_IMPERSONATION:
+        logger.warning("User impersonation active: request using user_id=%s", user_id)
         return user_id
 
     if credentials:
@@ -59,6 +71,7 @@ async def get_current_user(
 
     # Default dev user if no auth provided and debug mode
     if settings.DEBUG:
+        logger.warning("No credentials provided, falling back to dev-user-001")
         return "dev-user-001"
 
     raise HTTPException(

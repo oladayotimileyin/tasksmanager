@@ -81,7 +81,7 @@ class APIClient {
   }
 
   async createTaskFromAI(text: string): Promise<Task> {
-    return this.request<Task>("/tasks/ai-create", {
+    return this.request<Task>("/tasks/ai", {
       method: "POST",
       body: JSON.stringify({ text }),
     });
@@ -198,15 +198,16 @@ class APIClient {
   }
 
   async getDailyPlan(): Promise<DailyPlan> {
-    return this.request<DailyPlan>("/ai/daily-plan");
+    return this.request<DailyPlan>("/ai/daily-plan", { method: "POST" });
   }
 
   async getWeeklyPlan(): Promise<WeeklyPlan> {
-    return this.request<WeeklyPlan>("/ai/weekly-plan");
+    return this.request<WeeklyPlan>("/ai/weekly-plan", { method: "POST" });
   }
 
   async getRecommendations(): Promise<string[]> {
-    return this.request<string[]>("/ai/recommendations");
+    const response = await this.request<{ recommendations: string[] }>("/ai/recommendations");
+    return response.recommendations;
   }
 
   // Voice
@@ -238,7 +239,7 @@ class APIClient {
 
   // Notifications
   async getNotifications(unreadOnly?: boolean): Promise<Notification[]> {
-    const query = unreadOnly ? "?unread=true" : "";
+    const query = unreadOnly ? "?unread_only=true" : "";
     return this.request<Notification[]>(`/notifications${query}`);
   }
 
