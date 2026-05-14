@@ -1,15 +1,21 @@
-from fastapi import APIRouter, HTTPException, UploadFile, File
+"""Voice API endpoints."""
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.core.security import get_current_user
+from app.services.ai_service import ai_service
 
 router = APIRouter()
 
 
-@router.post("/transcribe")
-async def transcribe_voice(file: UploadFile = File(...)):
-    """Transcribe voice input to text."""
-    raise HTTPException(status_code=501, detail="Not implemented")
-
-
-@router.post("/command")
-async def voice_command(command: dict):
-    """Process a voice command."""
-    raise HTTPException(status_code=501, detail="Not implemented")
+@router.post("/process")
+async def process_voice(
+    body: dict,
+    current_user: str = Depends(get_current_user),
+):
+    """Process a voice command transcript and determine intent."""
+    transcript = body.get("transcript", "")
+    if not transcript:
+        raise HTTPException(status_code=400, detail="'transcript' field is required")
+    result = await ai_service.process_voice_command(transcript)
+    return result

@@ -1,30 +1,53 @@
-from typing import List
+"""Analytics API endpoints."""
 
-from fastapi import APIRouter, HTTPException
+from datetime import date
+from typing import Optional
 
-from app.schemas.analytics import ProductivityAnalyticsResponse
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.security import get_current_user
+from app.db.session import get_db
+from app.services.analytics_service import analytics_service
 
 router = APIRouter()
 
 
-@router.get("/", response_model=List[ProductivityAnalyticsResponse])
-async def get_analytics():
-    """Get productivity analytics for the current user."""
-    return []
+@router.get("/daily")
+async def get_daily_stats(
+    target_date: Optional[date] = Query(None, description="Date for stats (default: today)"),
+    db: AsyncSession = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    """Get daily productivity statistics."""
+    return await analytics_service.get_daily_stats(db, current_user, target_date)
 
 
-@router.get("/summary")
-async def get_analytics_summary():
-    """Get a summary of productivity metrics."""
-    return {
-        "total_tasks_completed": 0,
-        "current_streak": 0,
-        "average_productivity_score": 0.0,
-        "total_focus_minutes": 0,
-    }
+@router.get("/weekly")
+async def get_weekly_summary(
+    week_start: Optional[date] = Query(None, description="Week start date (default: current week)"),
+    db: AsyncSession = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    """Get weekly productivity summary."""
+    return await analytics_service.get_weekly_summary(db, current_user, week_start)
+
+
+@router.get("/score")
+async def get_productivity_score(
+    db: AsyncSession = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    """Get current productivity score."""
+    score = await analytics_service.calculate_productivity_score(db, current_user)
+    return {"productivity_score": score}
 
 
 @router.get("/trends")
-async def get_trends():
+async def get_trends(
+    days: int = Query(30, description="Number of days for trend data"),
+    db: AsyncSession = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
     """Get productivity trends over time."""
-    return []
+    return await analytics_service.get_trends(db, current_user, days)
