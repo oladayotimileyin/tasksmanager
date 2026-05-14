@@ -14,13 +14,6 @@ logger = logging.getLogger(__name__)
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security_scheme = HTTPBearer(auto_error=False)
 
-# Log startup warning when debug mode auth bypass is active
-if settings.DEBUG:
-    logger.warning(
-        "DEBUG mode is enabled: authentication bypass is active. "
-        "Do NOT use DEBUG=True in production."
-    )
-
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     return pwd_context.verify(plain_password, hashed_password)

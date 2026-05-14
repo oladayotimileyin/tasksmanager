@@ -1,5 +1,10 @@
 """Pytest configuration and shared fixtures."""
 
+import os
+
+# Set DEBUG=True for test environment before importing app modules
+os.environ.setdefault("DEBUG", "true")
+
 import pytest
 import pytest_asyncio
 from typing import AsyncGenerator

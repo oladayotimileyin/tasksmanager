@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     # Application
     APP_NAME: str = "AI Life OS"
-    DEBUG: bool = True
+    DEBUG: bool = False
     FRONTEND_URL: str = "http://localhost:3000"
 
     # Database
@@ -19,8 +19,6 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: str = "dev-secret-key-change-in-production"
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
-    SECRET_KEY: str = "dev-secret-key-change-in-production"
-    ALGORITHM: str = "HS256"
     ALLOW_USER_IMPERSONATION: bool = False
 
     # CORS

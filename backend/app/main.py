@@ -1,13 +1,30 @@
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
 
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if settings.DEBUG:
+        logger.warning(
+            "DEBUG mode is enabled: authentication bypass is active. "
+            "Do NOT use DEBUG=True in production."
+        )
+    yield
+
+
 app = FastAPI(
     title="AI Life OS API",
     description="Backend API for the AI Life OS productivity platform",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 # CORS middleware
